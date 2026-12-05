@@ -2,16 +2,22 @@
   const $ = (s, c=document) => c.querySelector(s);
   const $$ = (s, c=document) => [...c.querySelectorAll(s)];
   const loader = $('.loader');
-  // Never let the intro overlay block the site if a remote image/CDN is slow.
-  const hideLoader = () => loader?.classList.add('done');
+  let loaderDismissed = false;
+  const dismissLoader = () => {
+    if (loaderDismissed || !loader) return;
+    loaderDismissed = true;
+    loader.classList.add('done');
+    window.setTimeout(() => { loader.remove(); }, 900);
+  };
+  // Handle cached pages, late script execution, and slow/unavailable external assets.
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    setTimeout(hideLoader, 450);
+    window.setTimeout(dismissLoader, 250);
   } else {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(hideLoader, 450), { once: true });
+    document.addEventListener('DOMContentLoaded', () => window.setTimeout(dismissLoader, 250), { once: true });
+    window.addEventListener('load', () => window.setTimeout(dismissLoader, 250), { once: true });
   }
-  window.addEventListener('load', hideLoader, { once: true });
-  // Safety fallback in case external assets never finish loading.
-  setTimeout(hideLoader, 2200);
+  // Absolute fallback: never let the preloader cover the site indefinitely.
+  window.setTimeout(dismissLoader, 2500);
 
   // Smooth scrolling and elegant reveal motion (graceful fallback without CDN).
   let lenis;
