@@ -2,7 +2,16 @@
   const $ = (s, c=document) => c.querySelector(s);
   const $$ = (s, c=document) => [...c.querySelectorAll(s)];
   const loader = $('.loader');
-  window.addEventListener('load', () => setTimeout(() => loader?.classList.add('done'), 500));
+  // Never let the intro overlay block the site if a remote image/CDN is slow.
+  const hideLoader = () => loader?.classList.add('done');
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    setTimeout(hideLoader, 450);
+  } else {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(hideLoader, 450), { once: true });
+  }
+  window.addEventListener('load', hideLoader, { once: true });
+  // Safety fallback in case external assets never finish loading.
+  setTimeout(hideLoader, 2200);
 
   // Smooth scrolling and elegant reveal motion (graceful fallback without CDN).
   let lenis;
